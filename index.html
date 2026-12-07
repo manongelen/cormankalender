@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Onze Adventskalender</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@300;400;500;600&display=swap">
+<style>
+/* Layout: perzik vloer, de kalender als vijf iriserende kolommen met gouden koord ertussen; klik een vakje voor een sheet met gokken, onthulling en cijfers. */
+:root{
+  color-scheme: light;
+  --floor:#e3a58f;          /* perzik achtergrond */
+  --floor-deep:#d48f7c;
+  --ink:#4a2a26;            /* warm donkerbruin voor tekst */
+  --ink-soft:#7d5650;
+  --gold:#b8913f;           /* gouden folie */
+  --gold-hi:#e8cc85;
+  --blush:#f4a9c4;
+  --lime:#e6e57a;
+  --mint:#8fd889;
+  --coral:#f07f6b;
+  --paper:#fff6f1;
+  --line:rgba(255,236,226,.75);
+  --display:"Cormorant Garamond", "Didot", "Bodoni 72", Georgia, serif;
+  --body:"Jost", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{
+  background:var(--floor);
+  background-image:linear-gradient(180deg,#e9b39b 0%,var(--floor) 45%,var(--floor-deep) 100%);
+  background-attachment:fixed;
+  color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  min-height:100vh;
+}
+.wrap{max-width:1040px;margin:0 auto;padding-block:28px 64px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  display:flex;flex-direction:column;gap:22px}
+
+header.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 24px}
+.eyebrow{font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);font-weight:500}
+h1{font-family:var(--display);font-weight:500;font-size:clamp(2.1rem,5vw,3.3rem);line-height:1;margin:.25rem 0 0;text-wrap:balance;color:#5a2f2a}
+h1 em{font-style:italic;color:var(--gold)}
+.who{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.who span{font-size:.8rem;color:var(--ink-soft)}
+.seg{display:inline-flex;background:rgba(255,246,241,.55);border:1px solid rgba(255,255,255,.7);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-size:.88rem;border:0;background:none;color:var(--ink);padding:6px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--paper);box-shadow:0 1px 4px rgba(120,60,40,.18);font-weight:500}
+.ghost{font:inherit;font-size:.8rem;background:none;border:0;color:var(--ink-soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:4px}
+
+/* Scorebord */
+.score{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.pcard{background:rgba(255,246,241,.6);border:1px solid rgba(255,255,255,.75);border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:14px;min-width:0}
+.pcard .pts{font-family:var(--display);font-size:2.6rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.pcard .nm{font-weight:500;font-size:1rem}
+.pcard .sub{font-size:.8rem;color:var(--ink-soft)}
+.pcard.lead .pts{color:#a0742a}
+.pcard.lead .nm::after{content:" · koploper";color:var(--gold);font-weight:400;font-size:.8rem}
+.note{font-size:.82rem;color:var(--ink-soft)}
+.note.warn{color:#8d2f22}
+
+/* Kalender */
+.stage{overflow-x:auto;padding:6px 2px 4px;-webkit-overflow-scrolling:touch}
+.board{
+  min-width:640px;aspect-ratio:978/700;max-width:100%;
+  display:grid;grid-template-columns:repeat(5,1fr);gap:0;
+  position:relative;
+  filter:drop-shadow(0 18px 24px rgba(130,60,40,.22));
+}
+.col{position:relative;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(24,1fr);
+  border:1px solid var(--line);margin:0 9px;border-radius:2px;overflow:hidden;
+  background:
+    radial-gradient(60% 40% at var(--g1x,20%) var(--g1y,30%), rgba(143,216,137,.95), transparent 70%),
+    radial-gradient(70% 45% at var(--g2x,70%) var(--g2y,55%), rgba(230,229,122,.95), transparent 72%),
+    radial-gradient(55% 35% at var(--g3x,40%) var(--g3y,85%), rgba(240,127,107,.75), transparent 70%),
+    radial-gradient(80% 50% at 50% 10%, rgba(244,169,196,.95), transparent 75%),
+    linear-gradient(180deg,#f6b4c9,#f6d0b8 50%,#f3b9c6);
+}
+.col:first-child{margin-left:0}.col:last-child{margin-right:0}
+/* gedraaid koord */
+.col:not(:last-child)::after{content:"";position:absolute}
+.cord{position:absolute;top:0;bottom:0;width:6px;transform:translateX(-50%);border-radius:3px;
+  background:repeating-linear-gradient(135deg,var(--gold-hi) 0 3px,#c98f9c 3px 5px,#9db86a 5px 7px,var(--gold) 7px 9px);
+  box-shadow:0 0 0 1px rgba(255,255,255,.25)}
+
+.tile{position:relative;container-type:size;border:0;padding:0;margin:0;background:transparent;cursor:pointer;
+  box-shadow:inset 0 0 0 .5px var(--line);font:inherit;color:inherit;text-align:left;overflow:hidden;
+  transition:background-color .25s}
+.tile:hover:not(.locked){background-color:rgba(255,255,255,.16)}
+.tile:focus-visible{outline:2px solid var(--paper);outline-offset:-3px;z-index:2}
+.num{position:absolute;inset:6%;display:flex;font-family:var(--display);font-weight:500;line-height:.8;
+  font-size:min(46cqh,40cqw,4.2rem);font-variant-numeric:lining-nums;
+  background:linear-gradient(170deg,#f3dc95 0%,#c9a24e 40%,#a07a2c 60%,#e3c77c 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 1px 0 rgba(120,80,20,.25))}
+.num b{font-weight:inherit}
+.a-tl{align-items:flex-start;justify-content:flex-start}
+.a-t{align-items:flex-start;justify-content:center}
+.a-r{align-items:center;justify-content:flex-end}
+.a-l{align-items:center;justify-content:flex-start}
+.a-b{align-items:flex-end;justify-content:center}
+.a-c{align-items:center;justify-content:center}
+.tile.locked{cursor:default}
+.tile.locked .num{opacity:.55;filter:saturate(.6)}
+.tile.today{animation:glow 2.6s ease-in-out infinite}
+@keyframes glow{0%,100%{background-color:rgba(255,255,255,0)}50%{background-color:rgba(255,255,255,.28)}}
+.tile.opened::before{content:"";position:absolute;inset:0;background:rgba(255,246,241,.38)}
+.tag{position:absolute;left:6%;right:6%;bottom:5%;font-size:clamp(.58rem,1.1vw,.72rem);line-height:1.2;color:var(--ink);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:500}
+.dots{position:absolute;top:6%;right:6%;display:flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:50%;background:var(--paper);box-shadow:0 0 0 1px rgba(160,116,42,.5)}
+.dots i.b{background:var(--gold)}
+@container (max-height:46px){.tag{display:none}}
+@container (max-width:44px){.tag,.dots{display:none}}
+
+.reflect{height:46px;margin-top:-4px;min-width:640px;max-width:100%;
+  background:linear-gradient(180deg,rgba(255,236,226,.35),rgba(255,236,226,0));border-radius:2px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.8rem;color:var(--ink-soft);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;vertical-align:middle;margin-right:6px;box-shadow:0 0 0 1px rgba(160,116,42,.5)}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(74,42,38,.38);backdrop-filter:blur(3px);z-index:20;display:flex;align-items:flex-end;justify-content:center;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 0 max(12px,env(safe-area-inset-left,0px))}
+@media (min-width:720px){.scrim{align-items:center;padding-bottom:24px}}
+.sheet{background:var(--paper);width:min(720px,100%);max-height:calc(100% - 8px);overflow:auto;border-radius:20px 20px 0 0;
+  padding:22px 22px calc(26px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(74,42,38,.25);display:flex;flex-direction:column;gap:20px}
+@media (min-width:720px){.sheet{border-radius:20px}}
+.sheet-head{display:flex;align-items:flex-start;gap:16px}
+.bignum{font-family:var(--display);font-size:4.2rem;line-height:.8;font-weight:500;
+  background:linear-gradient(170deg,#e9cf86,#b48a3a 55%,#d8b866);-webkit-background-clip:text;background-clip:text;color:transparent;min-width:1.2ch}
+.sheet-head h2{font-family:var(--display);font-weight:500;font-size:1.7rem;margin:0;line-height:1.1}
+.sheet-head .sub{color:var(--ink-soft);font-size:.85rem}
+.x{margin-left:auto;font:inherit;font-size:1.4rem;line-height:1;border:0;background:#f6e4dc;color:var(--ink);width:36px;height:36px;border-radius:50%;cursor:pointer;flex:none}
+.x:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,.star:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+.sec{display:flex;flex-direction:column;gap:10px}
+.sec h3{margin:0;font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);font-weight:500}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.duo{grid-template-columns:1fr}}
+.box{border:1px solid #f0d9cf;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0;background:#fffaf7}
+.box.me{border-color:var(--gold-hi);background:#fffdf8}
+.box .who-l{font-weight:500;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.box .who-l small{font-weight:400;color:var(--ink-soft);font-size:.75rem}
+label{font-size:.78rem;color:var(--ink-soft);display:flex;flex-direction:column;gap:4px}
+input,textarea{font:inherit;font-size:.95rem;color:var(--ink);background:#fff;border:1px solid #ecd3c8;border-radius:10px;padding:8px 10px;width:100%;min-width:0}
+textarea{resize:vertical;min-height:58px}
+.euro{position:relative}
+.euro input{padding-left:26px;font-variant-numeric:tabular-nums}
+.euro::before{content:"€";position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--ink-soft)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>*{flex:1 1 150px;min-width:0}
+.btn{font:inherit;font-size:.88rem;font-weight:500;border:0;border-radius:999px;padding:9px 18px;cursor:pointer;
+  background:linear-gradient(135deg,#f4a9c4,#f2c58e);color:#4a2a26;align-self:flex-start}
+.btn[disabled]{opacity:.5;cursor:default}
+.saved{font-size:.78rem;color:#4f7d3a;min-height:1em}
+.val{font-size:.98rem;overflow-wrap:anywhere}
+.val.muted{color:var(--ink-soft);font-style:italic}
+.price{font-family:var(--display);font-size:1.6rem;font-variant-numeric:tabular-nums;line-height:1}
+.diff{font-size:.78rem;color:var(--ink-soft)}
+.win{display:inline-block;font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;background:var(--gold-hi);color:#5a3d10;border-radius:999px;padding:2px 8px;margin-left:6px}
+.grades{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.gr{font:inherit;font-family:var(--display);font-size:1.15rem;font-weight:600;line-height:1;aspect-ratio:1;max-width:100%;min-width:0;
+  border:1px solid #f0d9cf;background:#fff;color:var(--ink-soft);border-radius:8px;cursor:pointer;padding:0;font-variant-numeric:tabular-nums}
+.gr.on{background:linear-gradient(160deg,#f3dc95,#c9a24e);border-color:#c9a24e;color:#4a2a10}
+.gr.sel{box-shadow:0 0 0 2px var(--ink)}
+.grades.ro .gr{cursor:default}
+.gr:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bigcijfer{font-family:var(--display);font-size:2.4rem;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.photo{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#fff;display:block}
+.upl{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upl input[type=file]{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.upl label.btn{display:inline-flex;flex-direction:row;font-size:.85rem;color:#4a2a26;cursor:pointer}
+.upl input[type=file]:focus-visible + label{outline:2px solid var(--gold);outline-offset:2px}
+.linkbtn{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;text-decoration:none;background:#4a2a26;color:#fff6f1 !important;border-radius:999px;padding:8px 16px;font-size:.88rem}
+.thumb{position:absolute;left:6%;bottom:5%;width:min(42%,56px);aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 0 0 1.5px var(--paper),0 2px 6px rgba(74,42,38,.25)}
+.tile.has-photo .tag{left:calc(6% + min(42%,56px) + 6px)}
+@container (max-width:60px){.thumb{display:none}.tile.has-photo .tag{left:6%}}
+.prod{border-radius:14px;padding:16px;background:
+  radial-gradient(60% 80% at 10% 20%,rgba(244,169,196,.45),transparent 70%),
+  radial-gradient(60% 80% at 90% 80%,rgba(230,229,122,.45),transparent 70%),#fff8f3;border:1px solid #f0d9cf;display:flex;flex-direction:column;gap:10px}
+.prod .pname{font-family:var(--display);font-size:1.5rem;font-weight:500;line-height:1.1}
+.prod a{color:#8a5a1c;font-weight:500;overflow-wrap:anywhere}
+.lockmsg{text-align:center;padding:26px 10px;color:var(--ink-soft)}
+.lockmsg .price{color:var(--gold);font-size:2.4rem}
+.names{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.names label{flex:1 1 140px}
+@media (prefers-reduced-motion:reduce){.tile.today{animation:none;background-color:rgba(255,255,255,.22)}}
+/* Inloggen */
+.login{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;background:inherit;
+  background:linear-gradient(180deg,#e9b39b 0%,var(--floor) 45%,var(--floor-deep) 100%);
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.login form{width:min(380px,100%);background:rgba(255,246,241,.75);border:1px solid rgba(255,255,255,.8);border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;text-align:center;box-shadow:0 18px 40px rgba(130,60,40,.2)}
+.login .bignum{margin:0 auto;font-size:5rem}
+.login h1{font-size:2.2rem}
+.login .btn{align-self:stretch}
+.login .err{color:#8d2f22;font-size:.85rem;min-height:1.2em;margin:0}
+.uitlog{align-self:flex-start}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <form id="loginF">
+    <div class="bignum" aria-hidden="true">25</div>
+    <h1>Onze <em>adventskalender</em></h1>
+    <label>Wachtwoord<input id="pw" type="password" autocomplete="current-password" required></label>
+    <button class="btn" type="submit" id="loginBtn">Openen</button>
+    <p class="err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">De Bijenkorf · december</div>
+      <h1>Onze <em>adventskalender</em></h1>
+    </div>
+    <div class="who">
+      <span>Ingelogd als <strong id="meName"></strong></span>
+      <div class="seg" id="whoSeg" role="group" aria-label="Wie ben jij" hidden>
+        <button type="button" id="whoA" data-p="a" aria-pressed="false">Speler A</button>
+        <button type="button" id="whoB" data-p="b" aria-pressed="false">Speler B</button>
+      </div>
+      <button type="button" class="ghost" id="editNames">Namen aanpassen</button>
+    </div>
+  </header>
+
+  <div id="namesForm" hidden>
+    <form class="names" id="namesF">
+      <label>Naam speler A<input id="nameA" maxlength="24"></label>
+      <label>Naam speler B<input id="nameB" maxlength="24"></label>
+      <button class="btn" type="submit">Namen opslaan</button>
+    </form>
+  </div>
+
+  <section class="score" id="score" aria-label="Scorebord"></section>
+  <p class="note" id="status">Kalender laden…</p>
+
+  <div class="stage">
+    <div class="board" id="board" aria-label="Adventskalender, 25 vakjes"></div>
+    <div class="reflect" aria-hidden="true"></div>
+  </div>
+  <div class="legend">
+    <span><i style="background:var(--paper)"></i><span id="lgA">A</span> heeft gegokt</span>
+    <span><i style="background:var(--gold)"></i><span id="lgB">B</span> heeft gegokt</span>
+    <span>Lichter vakje = geopend en ingevuld</span>
+    <span>Het vakje van vandaag gloeit</span>
+  </div>
+  <button type="button" class="ghost uitlog" id="logout">Uitloggen op dit apparaat</button>
+  <p class="note">Wie de prijs het dichtst benadert krijgt een punt. Gokken mag tot het vakje is onthuld; de gok van de ander zie je pas als je zelf hebt gegokt.</p>
+</div>
+
+<div class="scrim" id="scrim" hidden>
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"></div>
+</div>
+
+<script>
+(function(){
+  // Indeling naar de echte kalender: 5 kolommen, raster 10 breed x 24 hoog
+  const LAYOUT = [
+    [{n:2,c:[1,6],r:[1,12],a:'tl'},{n:10,c:[6,11],r:[1,12],a:'r'},{n:16,c:[1,4],r:[12,25],a:'l'},{n:8,c:[4,11],r:[12,25],a:'b'}],
+    [{n:21,c:[1,11],r:[1,4],a:'tl'},{n:4,c:[1,11],r:[4,7],a:'r'},{n:18,c:[1,7],r:[7,21],a:'l'},{n:13,c:[7,11],r:[7,21],a:'r'},{n:22,c:[1,6],r:[21,25],a:'c'},{n:5,c:[6,11],r:[21,25],a:'c'}],
+    [{n:1,c:[1,6],r:[1,6],a:'t'},{n:25,c:[6,11],r:[1,22],a:'r'},{n:7,c:[1,6],r:[6,19],a:'l'},{n:14,c:[1,6],r:[19,25],a:'c'},{n:19,c:[6,11],r:[22,25],a:'c'}],
+    [{n:20,c:[1,5],r:[1,14],a:'t'},{n:17,c:[5,11],r:[1,14],a:'r'},{n:6,c:[1,11],r:[14,17],a:'l'},{n:12,c:[1,5],r:[17,25],a:'tl'},{n:9,c:[5,11],r:[17,25],a:'r'}],
+    [{n:23,c:[1,7],r:[1,5],a:'t'},{n:11,c:[7,11],r:[1,10],a:'r'},{n:15,c:[1,7],r:[5,10],a:'l'},{n:24,c:[1,7],r:[10,25],a:'b'},{n:3,c:[7,11],r:[10,25],a:'r'}]
+  ];
+  const GRAD = [
+    {g1x:'25%',g1y:'45%',g2x:'60%',g2y:'30%',g3x:'30%',g3y:'90%'},
+    {g1x:'80%',g1y:'95%',g2x:'40%',g2y:'50%',g3x:'70%',g3y:'20%'},
+    {g1x:'10%',g1y:'10%',g2x:'80%',g2y:'90%',g3x:'30%',g3y:'72%'},
+    {g1x:'90%',g1y:'85%',g2x:'40%',g2y:'35%',g3x:'30%',g3y:'70%'},
+    {g1x:'85%',g1y:'95%',g2x:'40%',g2y:'60%',g3x:'80%',g3y:'5%'}
+  ];
+  const MONTHS = 'december';
+  const pad = n => String(n).padStart(2,'0');
+  const key = n => 'd'+pad(n);
+
+  // ---- state ----
+  const S = {
+    players:{a:'Speler A',b:'Speler B'},
+    days:{},      // dNN -> {product, brand, price, link}
+    guesses:{},   // dNN-a -> {item, price, rating, note}
+    me: null,
+    open: null,
+    db: null, readOnly:false, loaded:false
+  };
+  try{ localStorage.removeItem('advent-me'); }catch(e){}
+
+  // ---- helpers ----
+  function el(tag, attrs, ...kids){
+    const e = document.createElement(tag);
+    if(attrs) for(const k in attrs){
+      const v = attrs[k];
+      if(v==null || v===false) continue;
+      if(k==='class') e.className=v;
+      else if(k==='text') e.textContent=v;
+      else if(k.startsWith('on')) e.addEventListener(k.slice(2),v);
+      else if(k==='style') e.setAttribute('style',v);
+      else e.setAttribute(k, v===true?'':v);
+    }
+    for(const k of kids.flat()) if(k!=null && k!==false) e.append(k.nodeType?k:document.createTextNode(String(k)));
+    return e;
+  }
+  const eur = v => (v==null||v===''||isNaN(v)) ? '–' : '€ '+Number(v).toLocaleString('nl-NL',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const num = s => { if(s==null) return null; const t=String(s).replace(/[€\s]/g,'').replace(',','.'); if(t==='') return null; const v=parseFloat(t); return isNaN(v)?null:Math.round(v*100)/100; };
+  const safeUrl = u => (typeof u==='string' && /^https:\/\//i.test(u.trim())) ? u.trim() : null;
+  const pname = p => S.players[p] || (p==='a'?'Speler A':'Speler B');
+  const other = p => p==='a'?'b':'a';
+
+  function unlocked(n){
+    const now = new Date();
+    const y = now.getMonth()===0 ? now.getFullYear()-1 : now.getFullYear();
+    if(now.getMonth()===0) return true;
+    if(now.getMonth()<11) return false;
+    return now >= new Date(y,11,n);
+  }
+  function isToday(n){ const d=new Date(); return d.getMonth()===11 && d.getDate()===n; }
+  function daysUntil(n){
+    const now=new Date(); const t=new Date(now.getMonth()===11||now.getMonth()<11?now.getFullYear():now.getFullYear(),11,n);
+    return Math.ceil((t - new Date(now.getFullYear(),now.getMonth(),now.getDate()))/86400000);
+  }
+  const revealed = n => { const d=S.days[key(n)]; return !!(d && (d.product || d.price!=null)); };
+
+  function points(){
+    const pts={a:0,b:0}, ratings={a:[],b:[]};
+    for(let n=1;n<=25;n++){
+      const d=S.days[key(n)]; if(!d) continue;
+      for(const p of ['a','b']){ const g=S.guesses[key(n)+'-'+p]; if(g&&g.rating) ratings[p].push(g.rating); }
+      if(d.price==null) continue;
+      const ga=S.guesses[key(n)+'-a'], gb=S.guesses[key(n)+'-b'];
+      const da = ga&&ga.price!=null ? Math.abs(ga.price-d.price) : Infinity;
+      const dbb= gb&&gb.price!=null ? Math.abs(gb.price-d.price) : Infinity;
+      if(da===Infinity && dbb===Infinity) continue;
+      if(da<=dbb) pts.a++; if(dbb<=da) pts.b++;
+    }
+    return {pts,ratings};
+  }
+  function winnerOf(n){
+    const d=S.days[key(n)]; if(!d||d.price==null) return [];
+    const ga=S.guesses[key(n)+'-a'], gb=S.guesses[key(n)+'-b'];
+    const da = ga&&ga.price!=null ? Math.abs(ga.price-d.price) : Infinity;
+    const dbb= gb&&gb.price!=null ? Math.abs(gb.price-d.price) : Infinity;
+    if(da===Infinity&&dbb===Infinity) return [];
+    const w=[]; if(da<=dbb) w.push('a'); if(dbb<=da) w.push('b'); return w;
+  }
+
+  // ---- render: header + score ----
+  function renderTop(){
+    document.getElementById('whoA').textContent = pname('a');
+    document.getElementById('whoB').textContent = pname('b');
+    document.getElementById('whoA').setAttribute('aria-pressed', S.me==='a');
+    document.getElementById('whoB').setAttribute('aria-pressed', S.me==='b');
+    document.getElementById('meName').textContent = S.me ? pname(S.me) : '';
+    document.getElementById('lgA').textContent = pname('a');
+    document.getElementById('lgB').textContent = pname('b');
+    const {pts,ratings} = points();
+    const sc = document.getElementById('score'); sc.replaceChildren();
+    let opened=0; for(let n=1;n<=25;n++) if(revealed(n)) opened++;
+    for(const p of ['a','b']){
+      const r = ratings[p]; const avg = r.length ? (r.reduce((x,y)=>x+y,0)/r.length).toFixed(1).replace('.',',') : '–';
+      sc.append(el('div',{class:'pcard'+(pts[p]>pts[other(p)]?' lead':'')},
+        el('div',{class:'pts',text:String(pts[p])}),
+        el('div',{style:'min-width:0'},
+          el('div',{class:'nm',text:pname(p)}),
+          el('div',{class:'sub',text:'prijspunten · gemiddeld cijfer '+avg}))));
+    }
+    sc.append(el('div',{class:'pcard'},
+      el('div',{class:'pts',text:String(opened)}),
+      el('div',{}, el('div',{class:'nm',text:'van de 25 onthuld'}), el('div',{class:'sub',text:'vakjes met product ingevuld'}))));
+  }
+
+  // ---- render: board ----
+  function renderBoard(){
+    const b = document.getElementById('board'); b.replaceChildren();
+    LAYOUT.forEach((col,i)=>{
+      const g=GRAD[i];
+      const c = el('div',{class:'col',style:`--g1x:${g.g1x};--g1y:${g.g1y};--g2x:${g.g2x};--g2y:${g.g2y};--g3x:${g.g3x};--g3y:${g.g3y}`});
+      col.forEach(t=>{
+        const k=key(t.n), un=unlocked(t.n), rv=revealed(t.n);
+        const ga=S.guesses[k+'-a'], gb=S.guesses[k+'-b'];
+        const d=S.days[k];
+        const cls=['tile', un?'':'locked', isToday(t.n)?'today':'', rv?'opened':'', d&&d.photo?'has-photo':''].join(' ');
+        const label = `Vakje ${t.n}` + (un? (rv?', onthuld':', nog dicht'):', op slot');
+        const tile = el('button',{type:'button',class:cls,'aria-label':label,id:'tile-'+t.n,
+          style:`grid-column:${t.c[0]}/${t.c[1]};grid-row:${t.r[0]}/${t.r[1]}`,
+          onclick:()=>openSheet(t.n)},
+          el('span',{class:'num a-'+t.a}, el('b',{text:String(t.n)})),
+          (ga&&ga.item||gb&&gb.item||ga&&ga.price!=null||gb&&gb.price!=null) ? el('span',{class:'dots'},
+            (ga&&(ga.item||ga.price!=null))?el('i',{title:pname('a')+' heeft gegokt'}):null,
+            (gb&&(gb.item||gb.price!=null))?el('i',{class:'b',title:pname('b')+' heeft gegokt'}):null) : null,
+          d && d.photo ? el('img',{class:'thumb',src:'/api/advent/foto/'+d.photo,alt:'',loading:'lazy'}) : null,
+          rv && d.product ? el('span',{class:'tag',text:d.product}) : null
+        );
+        c.append(tile);
+      });
+      b.append(c);
+    });
+    // koorden
+    for(let i=1;i<5;i++) b.append(el('span',{class:'cord',style:`left:${i*20}%`,'aria-hidden':'true'}));
+  }
+
+  // ---- sheet ----
+  let lastFocus=null;
+  function openSheet(n){
+    if(!unlocked(n) && !(S.days[key(n)])) { S.open=n; } else S.open=n;
+    lastFocus=document.activeElement;
+    document.getElementById('scrim').hidden=false;
+    renderSheet(true);
+  }
+  function closeSheet(){
+    S.open=null; document.getElementById('scrim').hidden=true;
+    if(lastFocus&&lastFocus.focus) lastFocus.focus();
+  }
+  document.getElementById('scrim').addEventListener('click',e=>{ if(e.target.id==='scrim') closeSheet(); });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && S.open!=null) closeSheet(); });
+
+  // drafts so live updates don't wipe what you're typing
+  const drafts = {};
+  function draftVal(id, fallback){ return (id in drafts) ? drafts[id] : (fallback==null?'':String(fallback)); }
+  function bindDraft(input){ input.addEventListener('input',()=>{ drafts[input.id]=input.value; }); return input; }
+
+  function renderSheet(focus){
+    if(S.open==null) return;
+    const n=S.open, k=key(n), sh=document.getElementById('sheet');
+    const activeId = document.activeElement && sh.contains(document.activeElement) ? document.activeElement.id : null;
+    const scroll = sh.scrollTop;
+    sh.replaceChildren();
+    const d = S.days[k]||{};
+    const rv = revealed(n), un = unlocked(n);
+    sh.append(el('div',{class:'sheet-head'},
+      el('div',{class:'bignum','aria-hidden':'true',text:String(n)}),
+      el('div',{},
+        el('h2',{id:'sheetTitle',text: rv && d.product ? d.product : `Vakje ${n}`}),
+        el('div',{class:'sub',text:`${n} ${MONTHS}` + (rv? ' · onthuld' : un? ' · mag open' : ' · nog op slot')})),
+      el('button',{class:'x',type:'button','aria-label':'Sluiten',id:'closeX',onclick:closeSheet},'×')));
+
+    if(!un && !rv){
+      const dl = daysUntil(n);
+      sh.append(el('div',{class:'lockmsg'},
+        el('div',{class:'price',text: dl>0 ? String(dl) : '–'}),
+        el('div',{text: dl===1 ? 'nachtje slapen. Gokken mag alvast!' : 'nachtjes slapen. Gokken mag alvast!'})));
+    }
+
+    if(!S.me){
+      sh.append(el('div',{class:'sec'}, el('h3',{text:'Eerst even kiezen'}),
+        el('p',{style:'margin:0',text:'Kies bovenaan wie jij bent, dan kun je gokken en een cijfer geven.'}),
+        el('div',{class:'row'},
+          el('button',{class:'btn',type:'button',onclick:()=>setMe('a')},'Ik ben '+pname('a')),
+          el('button',{class:'btn',type:'button',onclick:()=>setMe('b')},'Ik ben '+pname('b')))));
+    }
+
+    // --- gokken ---
+    const sec = el('div',{class:'sec'}, el('h3',{text: rv ? 'De gokken' : 'Wat zit erin? Gok maar'}));
+    const duo = el('div',{class:'duo'});
+    const myG = S.me ? S.guesses[k+'-'+S.me] : null;
+    const iGuessed = !!(myG && (myG.item || myG.price!=null));
+    const wins = winnerOf(n);
+    for(const p of ['a','b']){
+      const g = S.guesses[k+'-'+p]||{};
+      const mine = p===S.me;
+      const box = el('div',{class:'box'+(mine?' me':'')},
+        el('div',{class:'who-l'}, el('span',{}, pname(p), wins.includes(p)?el('span',{class:'win',text:'punt'}):null), mine?el('small',{text:'jij'}):null));
+      if(mine && !rv && !S.readOnly){
+        const iI = bindDraft(el('input',{id:`g-item-${k}`,placeholder:'bijv. een mini parfum',maxlength:'120'}));
+        iI.value = draftVal(iI.id, g.item);
+        const iP = bindDraft(el('input',{id:`g-price-${k}`,inputmode:'decimal',placeholder:'0,00',maxlength:'10'}));
+        iP.value = draftVal(iP.id, g.price!=null ? String(g.price).replace('.',',') : '');
+        const msg = el('span',{class:'saved',id:`g-msg-${k}`});
+        box.append(
+          el('label',{},'Wat zit erin?',iI),
+          el('label',{},'Wat kost het?',el('span',{class:'euro'},iP)),
+          el('div',{class:'row',style:'align-items:center'},
+            el('button',{class:'btn',type:'button',id:`g-save-${k}`,onclick:async(e)=>{
+              e.target.disabled=true;
+              const ok = await saveGuess(n,p,{item:iI.value.trim().slice(0,120), price:num(iP.value)});
+              delete drafts[iI.id]; delete drafts[iP.id];
+              const m=document.getElementById(`g-msg-${k}`); if(m) m.textContent = ok ? 'Gok opgeslagen' : 'Opslaan lukte niet, probeer het nog eens';
+              const b=document.getElementById(`g-save-${k}`); if(b) b.disabled=false;
+            }}, iGuessed?'Gok bijwerken':'Gok opslaan'), msg));
+      } else {
+        const hasG = g.item || g.price!=null;
+        const hidden = !rv && !mine && !iGuessed && S.me;
+        if(!hasG) box.append(el('div',{class:'val muted',text: rv ? 'Geen gok gedaan' : 'Nog niet gegokt'}));
+        else if(hidden) box.append(el('div',{class:'val muted',text:'Heeft gegokt. Doe zelf eerst een gok om het te zien.'}));
+        else {
+          box.append(el('div',{class:'val'+(g.item?'':' muted'),text:g.item||'geen omschrijving'}));
+          box.append(el('div',{class:'price',text:eur(g.price)}));
+          if(rv && d.price!=null && g.price!=null){
+            const df = g.price - d.price;
+            box.append(el('div',{class:'diff',text: df===0?'precies goed!': (df>0?eur(df)+' te hoog':eur(-df)+' te laag')}));
+          }
+        }
+      }
+      duo.append(box);
+    }
+    sec.append(duo); sh.append(sec);
+
+    // --- onthulling ---
+    const rsec = el('div',{class:'sec'}, el('h3',{text:'Wat zat erin'}));
+    const editing = drafts['__edit-'+k] || (!rv);
+    if(un && !S.readOnly && editing){
+      const f = {
+        product: bindDraft(el('input',{id:`p-prod-${k}`,placeholder:'Productnaam',maxlength:'120'})),
+        brand: bindDraft(el('input',{id:`p-brand-${k}`,placeholder:'Merk',maxlength:'80'})),
+        price: bindDraft(el('input',{id:`p-price-${k}`,inputmode:'decimal',placeholder:'0,00',maxlength:'10'})),
+        link: bindDraft(el('input',{id:`p-link-${k}`,type:'url',placeholder:'https://www.debijenkorf.nl/…',maxlength:'600'}))
+      };
+      f.product.value=draftVal(f.product.id,d.product); f.brand.value=draftVal(f.brand.id,d.brand);
+      f.price.value=draftVal(f.price.id, d.price!=null?String(d.price).replace('.',','):'');
+      f.link.value=draftVal(f.link.id,d.link);
+      const msg = el('span',{class:'saved',id:`p-msg-${k}`});
+      rsec.append(el('div',{class:'prod'},
+        el('div',{class:'row'}, el('label',{},'Product',f.product), el('label',{},'Merk',f.brand)),
+        el('div',{class:'row'}, el('label',{},'Echte prijs',el('span',{class:'euro'},f.price)), el('label',{style:'flex:2 1 220px'},'Link om na te bestellen',f.link)),
+        el('div',{class:'row',style:'align-items:center'},
+          el('button',{class:'btn',type:'button',id:`p-save-${k}`,onclick:async(e)=>{
+            const link=f.link.value.trim();
+            const m=document.getElementById(`p-msg-${k}`);
+            if(link && !safeUrl(link)){ m.textContent='De link moet met https:// beginnen'; return; }
+            e.target.disabled=true;
+            const ok = await saveDay(n,{product:f.product.value.trim().slice(0,120),brand:f.brand.value.trim().slice(0,80),price:num(f.price.value),link:link||''});
+            if(ok){ for(const x of Object.values(f)) delete drafts[x.id]; delete drafts['__edit-'+k]; renderSheet(); }
+            else { m.textContent='Opslaan lukte niet, probeer het nog eens'; e.target.disabled=false; }
+          }}, rv?'Wijziging opslaan':'Onthullen'), msg),
+        !rv ? el('div',{class:'note',text:'Pas invullen als jullie allebei hebben gegokt: daarna sluiten de gokken.'}) : null));
+    } else if(rv){
+      const url = safeUrl(d.link);
+      rsec.append(el('div',{class:'prod'},
+        el('div',{},
+          d.brand ? el('div',{class:'eyebrow',text:d.brand}) : null,
+          el('div',{class:'pname',text:d.product||'Onbekend product'})),
+        el('div',{class:'price',text:eur(d.price)}),
+        url ? el('a',{class:'linkbtn',href:url,target:'_blank',rel:'noopener noreferrer'},'Bekijk of bestel opnieuw ↗') : el('div',{class:'val muted',text:'Nog geen link toegevoegd'}),
+        !S.readOnly ? el('button',{class:'ghost',type:'button',style:'align-self:flex-start;padding:0',onclick:()=>{drafts['__edit-'+k]=true; renderSheet();}},'Gegevens aanpassen') : null));
+    } else {
+      rsec.append(el('div',{class:'val muted',text:'Wordt onthuld op '+n+' '+MONTHS+'.'}));
+    }
+    if(un || (S.days[k]&&S.days[k].photo)) rsec.append(photoBlock(n));
+    sh.append(rsec);
+
+    // --- beoordeling ---
+    if(rv){
+      const bsec = el('div',{class:'sec'}, el('h3',{text:'Ons cijfer (1 tot 10)'}));
+      const bduo = el('div',{class:'duo'});
+      for(const p of ['a','b']){
+        const g=S.guesses[k+'-'+p]||{};
+        const mine = p===S.me && !S.readOnly;
+        const stars = el('div',{class:'grades'+(mine?'':' ro'),role:mine?'radiogroup':null,'aria-label':'Cijfer van '+pname(p)});
+        for(let i=1;i<=10;i++){
+          stars.append(el('button',{type:'button',class:'gr'+((g.rating||0)>=i?' on':'')+(g.rating===i?' sel':''),id:`s-${k}-${p}-${i}`,
+            'aria-label':'cijfer '+i, 'aria-pressed':String(g.rating===i), disabled:mine?null:true,
+            onclick: mine? ()=>saveGuess(n,p,{rating: g.rating===i?0:i}) : null}, String(i)));
+        }
+        const box = el('div',{class:'box'+(p===S.me?' me':'')},
+          el('div',{class:'who-l'}, el('span',{text:pname(p)}), el('span',{class:'bigcijfer',text: g.rating? String(g.rating) : '–'})), stars);
+        if(mine){
+          const t = bindDraft(el('textarea',{id:`n-${k}`,placeholder:'Korte notitie: zou je het opnieuw kopen?',maxlength:'400'}));
+          t.value = draftVal(t.id, g.note);
+          const msg=el('span',{class:'saved',id:`n-msg-${k}`});
+          box.append(t, el('div',{class:'row',style:'align-items:center'},
+            el('button',{class:'btn',type:'button',onclick:async()=>{
+              const ok=await saveGuess(n,p,{note:t.value.trim().slice(0,400)}); delete drafts[t.id];
+              const m=document.getElementById(`n-msg-${k}`); if(m) m.textContent= ok?'Notitie opgeslagen':'Opslaan lukte niet';
+            }},'Notitie opslaan'), msg));
+        } else {
+          box.append(el('div',{class:'val'+(g.note?'':' muted'),text:g.note||'Nog geen notitie'}));
+        }
+        bduo.append(box);
+      }
+      bsec.append(bduo); sh.append(bsec);
+    }
+
+    sh.scrollTop = scroll;
+    if(activeId){ const a=document.getElementById(activeId); if(a) a.focus(); }
+    else if(focus){ document.getElementById('closeX').focus(); }
+  }
+
+  // ---- foto ----
+  function photoBlock(n){
+    const k=key(n), d=S.days[k]||{};
+    const wrap=el('div',{class:'prod'});
+    if(d.photo) wrap.append(el('img',{class:'photo',src:'/api/advent/foto/'+d.photo,alt:'Foto van '+(d.product||'vakje '+n)}));
+    else wrap.append(el('div',{class:'val muted',text:'Nog geen foto. Maak er een van wat erin zat!'}));
+    if(S.readOnly) return wrap;
+    const inp=el('input',{type:'file',accept:'image/*',id:'photo-'+k});
+    const msg=el('span',{class:'saved',id:'photo-msg-'+k});
+    inp.addEventListener('change',async()=>{
+      const f=inp.files&&inp.files[0]; if(!f) return;
+      msg.textContent='Foto uploaden…';
+      try{
+        const blob=await shrink(f);
+        const res=await uploadFoto(blob);
+        const ok=await saveDay(n,{photo:res.id});
+        const m=document.getElementById('photo-msg-'+k); if(m) m.textContent= ok?'Foto opgeslagen':'Opslaan lukte niet';
+      }catch(e){
+        const m=document.getElementById('photo-msg-'+k); if(m) m.textContent='Uploaden lukte niet. Probeer een kleinere foto (jpg of png).';
+      }
+    });
+    wrap.append(el('div',{class:'upl'}, inp, el('label',{class:'btn',for:'photo-'+k}, d.photo?'Andere foto kiezen':'Foto uploaden'), msg));
+    return wrap;
+  }
+  async function shrink(file){
+    try{
+      if(!/^image\/(jpeg|png|webp)$/.test(file.type) && file.size<15e6) return file;
+      const bmp=await createImageBitmap(file);
+      const max=1600, sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+      if(sc===1 && file.size<2.5e6) return file;
+      const c=document.createElement('canvas'); c.width=Math.round(bmp.width*sc); c.height=Math.round(bmp.height*sc);
+      c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+      return await new Promise((res)=>c.toBlob(b=>res(b||file),'image/jpeg',.85));
+    }catch(e){ return file; }
+  }
+
+  // ---- server ----
+  const API='/api/advent';
+  let PW=''; try{ PW=localStorage.getItem('advent-pw')||''; }catch(e){}
+  let writing=0;
+  async function api(path,opts={}){
+    const r=await fetch(API+path,Object.assign({},opts,{headers:Object.assign({'x-wachtwoord':PW},opts.headers||{}),cache:'no-store'}));
+    if(r.status===401){ showLogin('Het wachtwoord klopt niet meer. Log opnieuw in.'); throw {code:'auth'}; }
+    if(!r.ok){ let j={}; try{ j=await r.json(); }catch(e){} throw {code:j.error||('http_'+r.status)}; }
+    return r.json();
+  }
+  async function put(path,body){
+    writing++;
+    try{ await api(path,{method:'PUT',headers:{'content-type':'application/json'},body:JSON.stringify(body)}); return true; }
+    catch(e){ handleWriteErr(e); return false; }
+    finally{ writing--; }
+  }
+  async function uploadFoto(blob){
+    writing++;
+    try{
+      const type = /^image\/(png|jpeg|webp)$/.test(blob.type) ? blob.type : 'image/jpeg';
+      return await api('/foto',{method:'POST',headers:{'content-type':type},body:blob});
+    } finally{ writing--; }
+  }
+
+  // ---- writes ----
+  async function saveGuess(n,p,patch){
+    const id = key(n)+'-'+p;
+    const next = Object.assign({}, S.guesses[id]||{}, patch);
+    S.guesses[id]=next; renderAll();
+    return put('/guess/'+id, next);
+  }
+  async function saveDay(n,patch){
+    const body = Object.assign({}, S.days[key(n)]||{}, patch);
+    S.days[key(n)] = body; renderAll();
+    return put('/day/'+key(n), body);
+  }
+  async function savePlayers(pl){
+    S.players=pl; renderAll();
+    await put('/players', pl);
+  }
+  function handleWriteErr(e){
+    if(e && e.code==='auth') return;
+    const st=document.getElementById('status');
+    st.textContent = e && e.code==='te_groot' ? 'Dat bestand is te groot.' : 'Opslaan lukte even niet. Controleer je internet en probeer het nog eens.';
+    st.className='note warn';
+  }
+
+  function setMe(p){ S.me=p; try{localStorage.setItem('advent-me',p);}catch(e){} renderAll(); }
+  document.getElementById('whoA').addEventListener('click',()=>setMe('a'));
+  document.getElementById('whoB').addEventListener('click',()=>setMe('b'));
+  document.getElementById('editNames').addEventListener('click',()=>{
+    const f=document.getElementById('namesForm'); f.hidden=!f.hidden;
+    document.getElementById('nameA').value=pname('a'); document.getElementById('nameB').value=pname('b');
+    if(!f.hidden) document.getElementById('nameA').focus();
+  });
+  document.getElementById('namesF').addEventListener('submit',e=>{
+    e.preventDefault();
+    const a=document.getElementById('nameA').value.trim().slice(0,24)||'Speler A';
+    const b=document.getElementById('nameB').value.trim().slice(0,24)||'Speler B';
+    document.getElementById('namesForm').hidden=true;
+    savePlayers({a,b});
+  });
+
+  function renderAll(){ renderTop(); renderBoard(); if(S.open!=null) renderSheet(); }
+
+  // ---- boot ----
+  function showLogin(msg){
+    PW=''; S.me=null; try{ localStorage.removeItem('advent-pw'); }catch(e){}
+    clearInterval(pollTimer);
+    document.getElementById('login').hidden=false;
+    document.getElementById('loginErr').textContent=msg||'';
+    document.getElementById('pw').focus();
+  }
+  function applyData(j){
+    if(j.ik==='a'||j.ik==='b') S.me=j.ik;
+    const pl=j.players||{};
+    S.players={a:String(pl.a||'Speler A').slice(0,24),b:String(pl.b||'Speler B').slice(0,24)};
+    const o={}; for(const [id,v] of Object.entries(j.days||{})){ if(!/^d\d\d$/.test(id)||!v) continue;
+      o[id]={product:typeof v.product==='string'?v.product:'',brand:typeof v.brand==='string'?v.brand:'',price:typeof v.price==='number'?v.price:null,link:typeof v.link==='string'?v.link:'',photo:(typeof v.photo==='string'&&/^[A-Za-z0-9]{24}$/.test(v.photo))?v.photo:''}; }
+    const g={}; for(const [id,v] of Object.entries(j.guesses||{})){ if(!/^d\d\d-[ab]$/.test(id)||!v) continue;
+      g[id]={item:typeof v.item==='string'?v.item:'',price:typeof v.price==='number'?v.price:null,rating:typeof v.rating==='number'?Math.max(0,Math.min(10,Math.round(v.rating))):0,note:typeof v.note==='string'?v.note:''}; }
+    S.days=o; S.guesses=g;
+  }
+  let pollTimer=null;
+  async function refresh(){
+    if(!PW || writing>0) return;
+    const st=document.getElementById('status');
+    try{
+      const j=await api('/data');
+      if(writing>0) return;
+      applyData(j); renderAll();
+      st.textContent='Alles wordt gedeeld: wat de een invult, ziet de ander binnen een paar tellen.'; st.className='note';
+    }catch(e){
+      if(e && e.code==='auth') return;
+      st.textContent='De kalender is even niet bereikbaar. Controleer je internet.'; st.className='note warn';
+    }
+  }
+  function start(){
+    document.getElementById('login').hidden=true;
+    refresh();
+    clearInterval(pollTimer);
+    pollTimer=setInterval(()=>{ if(!document.hidden) refresh(); },10000);
+  }
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) refresh(); });
+  document.getElementById('loginF').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const btn=document.getElementById('loginBtn'), er=document.getElementById('loginErr');
+    const pw=document.getElementById('pw').value.trim();
+    btn.disabled=true; er.textContent='';
+    try{
+      const r=await fetch(API+'/login',{method:'POST',headers:{'x-wachtwoord':pw},cache:'no-store'});
+      if(r.ok){ let j={}; try{ j=await r.json(); }catch(e){} if(j.ik==='a'||j.ik==='b') S.me=j.ik; PW=pw; try{ localStorage.setItem('advent-pw',pw); }catch(e){} document.getElementById('pw').value=''; start(); }
+      else er.textContent = r.status===401 ? 'Dat wachtwoord klopt niet.' : 'Inloggen lukte niet. Probeer het zo nog eens.';
+    }catch(err){ er.textContent='Geen verbinding. Controleer je internet.'; }
+    btn.disabled=false;
+  });
+  document.getElementById('logout').addEventListener('click',()=>{ showLogin(''); });
+
+  renderAll();
+  if(PW) start(); else showLogin('');
+})();
+</script>
+</body>
+</html>
